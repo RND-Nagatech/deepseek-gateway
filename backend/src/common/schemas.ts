@@ -139,6 +139,21 @@ export class UsageEvent {
   @Prop({ type: String, default: null })
   model!: string | null;
 
+  @Prop({ type: MongooseSchema.Types.Mixed, default: null })
+  requestPayload!: Record<string, unknown> | null;
+
+  @Prop({ type: String, default: null })
+  failurePhase!: string | null;
+
+  @Prop({ type: String, default: null })
+  failureType!: string | null;
+
+  @Prop({ type: String, default: null })
+  failureCode!: string | null;
+
+  @Prop({ type: String, default: null })
+  failureMessage!: string | null;
+
   @Prop({ type: Number, default: null })
   statusCode!: number | null;
 

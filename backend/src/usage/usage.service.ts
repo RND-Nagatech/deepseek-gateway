@@ -12,6 +12,14 @@ interface StartEvent {
   method: string;
   model: string | null;
   startedAt: Date;
+  requestPayload?: Record<string, unknown> | null;
+}
+
+export interface UsageFailureDetails {
+  phase: string;
+  type: string;
+  code: string | null;
+  message: string;
 }
 
 interface UsageRange {
@@ -110,6 +118,7 @@ export class UsageService {
     pricePerMillionIdr: number,
     upstreamId: string | null,
     meteredEndpoint = true,
+    failure: UsageFailureDetails | null = null,
   ): Promise<string | null> {
     const usageStatus = usage ? 'confirmed' : meteredEndpoint ? 'unavailable' : 'not_metered';
     const costMicrosValue = usage
@@ -134,13 +143,22 @@ export class UsageService {
           finishedAt: new Date(),
           latencyMs: Math.max(0, Date.now() - startedAt.getTime()),
           upstreamId,
+          failurePhase: failure?.phase ?? null,
+          failureType: failure?.type ?? null,
+          failureCode: failure?.code ?? null,
+          failureMessage: failure?.message ?? null,
         },
       },
     ).exec();
     return costMicrosValue;
   }
 
-  async fail(requestId: string, startedAt: Date, statusCode = 502) {
+  async fail(
+    requestId: string,
+    startedAt: Date,
+    statusCode = 502,
+    failure: UsageFailureDetails | null = null,
+  ) {
     await this.events.updateOne(
       { requestId },
       {
@@ -149,6 +167,10 @@ export class UsageService {
           usageStatus: 'unavailable',
           finishedAt: new Date(),
           latencyMs: Math.max(0, Date.now() - startedAt.getTime()),
+          failurePhase: failure?.phase ?? null,
+          failureType: failure?.type ?? null,
+          failureCode: failure?.code ?? null,
+          failureMessage: failure?.message ?? null,
         },
       },
     ).exec();
